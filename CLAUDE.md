@@ -125,17 +125,32 @@ faster than reading the log:
 python3 .claude/skills/skeletonize/xrefs.py --check
 ```
 
-### The PDF button
+### The PDF buttons
 
-The navbar carries a **PDF** button linking to `math14-skeletal-notes.pdf`
-next to the HTML pages. Three pieces have to stay in step:
+The navbar carries the **Book PDF** and **Section PDF** buttons of the
+MATH 53 notes (Dec 2026; the same code is in every MATH 13 and MATH 14
+book, skeletal and completed, so keep the copies alike): the book button on
+every page and, on a section's pages (its subsections included), its
+outlined twin for that section's own PDF, which shows the section number on
+phones. The pieces:
 
-- `project.ptx` — the print target's `output-filename`.
-- `scripts/build-site.sh` — copies that file into `output/web/`.
-- `assets/custom.js` — `PDF_HREF`, the button it injects into the navbar.
-
-`scripts/build-site.sh` is what CI runs; a plain `pretext build web`
-leaves the button hidden (it checks for the file before showing itself).
+- `project.ptx` — the print target's `output-filename` (`math14-skeletal-notes.pdf`),
+  and `latex.preamble.late` on the print and latex targets: a hook that
+  starts every section on a new page, except the first section of a
+  chapter, which stays under the chapter heading.
+- `scripts/build-site.sh` — copies the PDF into `output/web/` and runs
+  `scripts/split_section_pdfs.py --new-pages`, which cuts it at those page
+  breaks into `output/web/section-pdfs/<section id>.pdf` and writes
+  `output/web/pdfs.json` (the book PDF, and every page name mapped to its
+  section's file). It matches the PDF's bookmarks to the web table of
+  contents chapter by chapter, skips with a warning anything that does not
+  line up, and never fails the build. The problems chapter is not in the PDF
+  (`main-print.ptx`), and `--skip ch-problems` passes over it.
+- `assets/custom.js` and `assets/custom.css` — read `pdfs.json` and draw
+  the buttons. Without it (a plain `pretext build web`) there are none, so
+  use the script to check them.
+- The files follow the Posting Desk: an unposted section has no file and
+  no button, and posting it brings both back on the next deploy.
 
 Do **not** give the print target a `deploy-dir`: that makes it a deploy
 target, which switches `pretext deploy` to Pelican and would publish all of
